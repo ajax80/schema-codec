@@ -86,3 +86,24 @@ def test_schema_hash_mismatch_rejected():
     frame = c.encode(b"some data here" * 10, PriorSeq(prior))
     with pytest.raises(SchemaMismatch):
         c.decode(frame, PriorSeq(b"a DIFFERENT prior"))
+
+
+from schema_codec import HybridCoder as HC2, PriorStateSchema, NullSchema
+
+
+def test_prior_state_schema_roundtrip():
+    c = HC2()
+    prior = b"# NOW\nstate line\n" * 30
+    data = prior.replace(b"state", b"STATE", 2)
+    s = PriorStateSchema(prior)
+    assert c.decode(c.encode(data, s), s) == data
+
+
+def test_null_schema_equals_zstd_or_raw():
+    import zstandard as zstd
+    c = HC2()
+    data = b"hello world " * 100
+    frame = c.encode(data, NullSchema())
+    plain = len(zstd.ZstdCompressor(level=3).compress(data))
+    assert len(frame) <= plain + 11
+    assert c.decode(frame, NullSchema()) == data
