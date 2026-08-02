@@ -97,16 +97,12 @@ The `Expectation` type returned by `predict()` MUST match the declared `predicto
 ### 3.2. Layer 2: Prior Header & Handshake
 Every frame begins with a tiny 11-byte header:
 
+11-byte layout (`struct` format `>HBII`, no padding): Magic (2B, `0x5343`) · Flags (1B) · Schema ID (4B) · Schema Hash (4B).
+
 ```
- 0                   1                   2                   3
- 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|          Magic (0x5343)       |  Flags (1B)   |  Pad (1B)     |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                          Schema ID                            |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                         Schema Hash                           |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+offset  0     2      3            7            11
+        | MAGIC | FLAGS | SCHEMA_ID  | SCHEMA_HASH |
+        |  u16  |  u8   |    u32     |     u32     |
 ```
 
 * **Flags Bitmask:**
